@@ -23,7 +23,8 @@ Las reglas generales de trabajo están en el repo privado `lives-instrucciones` 
 - Lee `fichas_mediciones`, `fotos_registros`, `auditorias` (EN VIVO, sin anuladas), `encajado_aud_sistemas`, `uso_corte_sis` y `cat_personal`.
 - `uso_corte_sis` (registro `Ua02`): auditorías de corte y procesos del aplicativo de Sistemas, una fila por «Código». Tabla aparte a propósito: `encajado_aud_sistemas` la leen Avances de Packing, el visor por talla, Estatus del Cliente y Algodín, y sus códigos chocarían.
 - El nombre completo de Sistemas se cruza con el nombre corto del catálogo que tenga más palabras en común.
-- `uso_unir`: nombres sueltos que se unen a una persona (CARLA → CARLA LIZANO, confirmado por Christian el 15/12/2026; PAMELLA ESTEFANI CARLOS RODRIGUEZ → PAMELLA CARLOS, 16/12/2026). Solo se usa en este cálculo. Bartolomé Rimache no está en el catálogo de personal y sale con ese nombre.
+- `uso_unir`: nombres sueltos que se unen a una persona (CARLA → CARLA LIZANO, confirmado por Christian el 15/12/2026; PAMELLA ESTEFANI CARLOS RODRIGUEZ → PAMELLA CARLOS, 16/12/2026). Solo se usa en este cálculo. Bartolomé Rimache (PER-0090, usuario brimache) sale con su nombre de Sistemas: Christian confirmó el 16/12/2026 que es el mismo «MANUEL RIMACHI» (PER-0112) del catálogo, que no tiene registros en los aplicativos.
+- El registro 000000000001 del aplicativo de corte (12/11/2026, Mirian Amado) fue una prueba (Christian, 16/12/2026): queda en `uso_corte_sis` y `uso_api` no lo cuenta (registro `Ua03`).
 - `uso_norm_`: normaliza los nombres (mayúsculas, sin tildes).
 - Registro `Ua01`. Al crearla se comparó con la hoja «Datos» del Excel: la misma huella en las 1 249 filas hasta el 15/12/2026.
 - Las auditorías de Sistemas (también las de corte) se ponen al día solo con «actualiza reportes». Lo demás es en vivo.
