@@ -675,6 +675,18 @@ th.c,td.c{text-align:center;}
 td.tot{font-weight:700;}
 tr.top3 td.c b{display:inline-block;min-width:26px;border-radius:20px;background:var(--sage);color:#fff;padding:1px 7px;}
 .sinfilas{font-size:13px;color:var(--stone);padding:14px 4px;}
+.btn.det{padding:4px 10px;font-size:12px;white-space:nowrap;}
+.detFondo{display:none;position:fixed;inset:0;z-index:2147481000;background:rgba(14,59,54,.45);align-items:center;justify-content:center;padding:16px;}
+.detFondo.on{display:flex;}
+.detCaja{background:var(--card);border-radius:var(--r);box-shadow:0 12px 40px rgba(0,0,0,.25);width:min(460px,100%);max-height:90vh;overflow:auto;padding:18px;}
+.detCab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;}
+.detTit{font-size:17px;font-weight:700;color:var(--sage);}
+.detSub{font-size:12px;color:var(--stone);margin-top:2px;}
+table.dt td{padding:7px 6px;}
+table.dt tr.g td{font-weight:700;border-top:1px solid var(--warm);}
+table.dt tr.s td:first-child{padding-left:22px;color:var(--stone);}
+table.dt tr.t td{font-weight:700;color:var(--sage);border-top:2px solid var(--sage);}
+@media print{.detFondo,.btn.det,th.c:last-child{display:none!important;}}
 
 @media(max-width:900px){ .wrap{padding:14px 14px 36px;} }
 @media(max-width:600px){
@@ -762,6 +774,13 @@ tr.top3 td.c b{display:inline-block;min-width:26px;border-radius:20px;background
   </div>
 </div>
 
+<div class="detFondo" id="detFondo" role="dialog" aria-modal="true" aria-labelledby="detTit">
+  <div class="detCaja">
+    <div class="detCab"><div><div class="detTit" id="detTit"></div><div class="detSub" id="detSub"></div></div>
+      <button type="button" class="btn" id="detCerrar">✕ Cerrar</button></div>
+    <div id="detCuerpo"></div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 const SB='https://xxfufpddgoyhbotjmaiy.supabase.co';
@@ -776,6 +795,8 @@ const USUARIO=(function(){
 const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
 const DS=['dom','lun','mar','mié','jue','vie','sáb'];
 const APPS=[{k:'fo',t:'Escaneos y fotos',c:'#0F7A5A'},{k:'me',t:'Hojas de medidas realizadas',c:'#2F6FB5'},{k:'si',t:'Auditorías',c:'#E07B00'}];
+const TAUD=[['au_cos','Costura (taller)'],['au_afi','Acabados final (interno)'],['au_ata','Acabados (taller)'],['au_art','Artes'],['au_epr','En proceso (taller-costura)'],['au_cor','Corte · auditoría'],['au_cpr','Corte · proceso (check list)'],['au_otr','Otro tipo']];
+const TMED=[['mc','Corte'],['ma','Antes de vapor'],['md','Después de vapor'],['mt','Prenda terminada']];
 const TIPOS={mc:'Corte',ma:'Antes de vapor',md:'Después de vapor',mt:'Prenda terminada'};
 const TOPE=15;
 let FILAS=[], META={}, VER='mes', GRAF=null, PER={mes:[],sem:[],dia:[]};
@@ -844,6 +865,9 @@ function ranking(){
     const me=tipo==='todos'||tipo==='med'?r.me:r[tipo]||0;
     const fo=tipo==='todos'?r.fo:0, si=tipo==='todos'?r.si:0;
     x.fo+=fo; x.me+=me; x.si+=si; if(fo+me+si>0) x.dias.add(r.f);
+    if(tipo==='todos'){ TMED.concat(TAUD).forEach(t=>{ x[t[0]]=(x[t[0]]||0)+(r[t[0]]||0); }); }
+    else if(tipo==='med'){ TMED.forEach(t=>{ x[t[0]]=(x[t[0]]||0)+(r[t[0]]||0); }); }
+    else { x[tipo]=(x[tipo]||0)+(r[tipo]||0); }
   });
   const L=[...P.values()].map(x=>Object.assign(x,{total:x.fo+x.me+x.si,dias:x.dias.size})).filter(x=>x.total>0);
   L.sort((a,b)=>b.total-a.total||(a.nombre<b.nombre?-1:a.nombre>b.nombre?1:0));
@@ -879,7 +903,7 @@ function render(){
   const top=L.filter(x=>x.puesto===1);
   $('kTop').textContent=top.length?top.map(x=>x.nombre).join(' y '):'—';
   $('kTopS').textContent=top.length?num(top[0].total)+' registros'+(tot?' · '+pc1(top[0].total/tot)+' del período':''):'';
-  if(META.sistemas_al) $('kPerS').textContent+=' · auditorías de Sistemas al '+dd(META.sistemas_al);
+  if(META.sistemas_al) $('kPerS').textContent+=' · auditorías de Sistemas al '+dd(META.sistemas_al)+(META.corte_al&&META.corte_al!==META.sistemas_al?' (corte al '+dd(META.corte_al)+')':'');
 
   const ap=APPS.map(a=>a.k==='me'&&tipo!=='todos'&&tipo!=='med'?Object.assign({},a,{t:'Medidas · '+TIPOS[tipo]}):a)
                .filter(a=>tipo==='todos'||a.k==='me');
@@ -901,12 +925,37 @@ function render(){
   $('tTab').textContent='Ranking completo · '+per+(tt?' · '+tt:'');
   if(!L.length){ $('tabla').innerHTML='<div class="sinfilas">Nadie registró en este período.</div>'; return; }
   $('tabla').innerHTML='<table><thead><tr><th class="c">Puesto</th><th>Auditor(a)</th>'+ap.map(a=>'<th class="n">'+esc(a.t)+'</th>').join('')+
-    '<th class="n">Total</th><th class="n">Días con uso</th><th class="n">% del período</th></tr></thead><tbody>'+
+    '<th class="n">Total</th><th class="n">Días con uso</th><th class="n">% del período</th><th class="c">Detalle</th></tr></thead><tbody>'+
     L.map(x=>'<tr class="'+(x.puesto<=3?'top3':'')+'"><td class="c"><b>'+x.puesto+'</b></td><td class="nm">'+esc(x.nombre)+'</td>'+
       ap.map(a=>'<td class="n">'+(x[a.k]?num(x[a.k]):'')+'</td>').join('')+
-      '<td class="n tot">'+num(x.total)+'</td><td class="n">'+num(x.dias)+'</td><td class="n">'+pc1(x.total/tot)+'</td></tr>').join('')+
+      '<td class="n tot">'+num(x.total)+'</td><td class="n">'+num(x.dias)+'</td><td class="n">'+pc1(x.total/tot)+'</td><td class="c"><button type="button" class="btn det" data-i="'+L.indexOf(x)+'">🔍 Detalle</button></td></tr>').join('')+
     '</tbody></table>';
+  RANK=L;
 }
+
+/* ventanita «Detalle»: lo que hizo la persona en el período, separado por tipo */
+let RANK=[];
+function abrirDetalle(x){
+  const tt=textoTipo(), per=textoPeriodo();
+  const fila=(t,v,cls)=>'<tr class="'+(cls||'')+'"><td>'+esc(t)+'</td><td class="n">'+(v?num(v):'—')+'</td></tr>';
+  let h='<table class="dt"><tbody>';
+  if(x.fo||$('fTipo').value==='todos') h+=fila('Escaneos y fotos',x.fo,'g');
+  if($('fTipo').value==='todos'||$('fTipo').value==='med'||TIPOS[$('fTipo').value]){
+    h+=fila('Hojas de medidas realizadas',x.me,'g');
+    TMED.forEach(t=>{ if(x[t[0]]) h+=fila('   '+t[1],x[t[0]],'s'); });
+  }
+  if($('fTipo').value==='todos'){
+    h+=fila('Auditorías',x.si,'g');
+    TAUD.forEach(t=>{ if(x[t[0]]) h+=fila('   '+t[1],x[t[0]],'s'); });
+  }
+  h+=fila('Total',x.total,'t')+'</tbody></table>';
+  $('detTit').textContent=x.nombre;
+  $('detSub').textContent='Puesto '+x.puesto+' · '+per+(tt?' · '+tt:'')+' · '+num(x.dias)+' días con uso';
+  $('detCuerpo').innerHTML=h;
+  $('detFondo').classList.add('on');
+  $('detCerrar').focus();
+}
+function cerrarDetalle(){ $('detFondo').classList.remove('on'); }
 
 function errorCarga(m){
   const e=$('err'); e.style.display='block';
@@ -916,7 +965,7 @@ function errorCarga(m){
 async function cargar(){
   try{
     const d=await api('datos');
-    FILAS=d.filas||[]; META={sistemas_al:d.sistemas_al};
+    FILAS=d.filas||[]; META={sistemas_al:d.sistemas_al,corte_al:d.corte_al};
     if(!FILAS.length){ errorCarga('Todavía no hay registros.'); return; }
     armarPeriodos(); llenarPeriodo(); render();
   }catch(e){ errorCarga(e.message||String(e)); }
@@ -928,6 +977,10 @@ $('segVer').onclick=function(ev){
   llenarPeriodo(); render();
 };
 $('fPer').onchange=render;
+$('tabla').addEventListener('click',ev=>{ const b=ev.target.closest('button.det'); if(b) abrirDetalle(RANK[+b.dataset.i]); });
+$('detCerrar').onclick=cerrarDetalle;
+$('detFondo').addEventListener('click',ev=>{ if(ev.target===$('detFondo')) cerrarDetalle(); });
+document.addEventListener('keydown',ev=>{ if(ev.key==='Escape') cerrarDetalle(); });
 $('fTipo').onchange=render;
 
 /* Excel con formato LIVES: Resumen igual a la pantalla (con el filtro puesto) y Detalle por persona y día */
@@ -942,15 +995,15 @@ window.LS_XLS={
     const det=filasDetalle().slice().sort((a,b)=>b.f.localeCompare(a.f)||(a.p<b.p?-1:1));
     return {titulo:'Uso de aplicativos · Auditoras',sub:'Período: '+per+(tt?' · '+tt:''),
       resumen:[
-        {titulo:'Resumen del período',nota:'Cada registro guardado cuenta 1: un envío de escaneos o fotos, una hoja de medidas, una auditoría. Auditorías = aplicativo LIVES hasta el 09/11 + aplicativo de Sistemas desde el 10/11'+(META.sistemas_al?' (datos al '+dd(META.sistemas_al)+')':'')+'.',
+        {titulo:'Resumen del período',nota:'Cada registro guardado cuenta 1: un envío de escaneos o fotos, una hoja de medidas, una auditoría. Auditorías = aplicativo LIVES hasta el 09/11 + aplicativo de Sistemas desde el 10/11'+(META.sistemas_al?' (datos al '+dd(META.sistemas_al)+')':'')+'. Desde el 12/11 incluye las auditorías y procesos de Corte del aplicativo de Sistemas'+(META.corte_al?' (datos al '+dd(META.corte_al)+')':'')+'.',
          columnas:[col('reg','Registros en el período','entero'),col('per','Personas que usaron','entero'),col('top','Primer puesto','texto')],
          filas:[{reg:tot,per:L.length,top:L.filter(x=>x.puesto===1).map(x=>x.nombre).join(' y ')}]},
         {titulo:'Ranking',nota:'Puesto 1 = quien más registró; empates comparten puesto. % del período = registros de la persona ÷ registros de todas.',
          columnas:[col('puesto','Puesto','entero'),col('nombre','Auditor(a)','texto')].concat(ap.map(a=>col(a.k,a.t,'entero')),[col('total','Total','entero'),col('dias','Días con uso','entero'),col('pct','% del período','porcentaje')]),
          filas:L.map(x=>Object.assign({},x,{pct:tot?x.total/tot:0}))}],
-      detalle:{nota:'Una fila por persona y día. Las columnas «Medidas · …» separan las hojas de medidas por tipo.',
+      detalle:{nota:'Una fila por persona y día. Las columnas «Medidas · …» y «Auditorías · …» separan cada aplicativo por tipo.',
         columnas:[col('fd','Fecha','fecha'),col('p','Auditor(a)','texto'),col('fo','Escaneos y fotos','entero'),col('me','Hojas de medidas realizadas','entero'),col('si','Auditorías','entero'),col('tt','Total','entero'),
-          col('mc','Medidas · Corte','entero'),col('ma','Medidas · Antes de vapor','entero'),col('md','Medidas · Después de vapor','entero'),col('mt','Medidas · Prenda terminada','entero')],
+          col('mc','Medidas · Corte','entero'),col('ma','Medidas · Antes de vapor','entero'),col('md','Medidas · Después de vapor','entero'),col('mt','Medidas · Prenda terminada','entero')].concat(TAUD.map(t=>col(t[0],'Auditorías · '+t[1],'entero'))),
         filas:det.map(r=>Object.assign({},r,{fd:fechaD(r.f),tt:r.fo+r.me+r.si}))}};
   }
 };
@@ -2971,7 +3024,7 @@ button.lsTemaBtn .lsTemaTxt{display:none;font-size:13px;font-weight:700}
   inicio();
 }catch(e){try{document.documentElement.classList.remove('lsTemaPrep');}catch(_){}}})();</script>
 <!-- ===== fin lives-tema v1 (final) ===== -->
-<script>window.LS_BOT={pagina:(function(){try{return window.parent!==window&&window.parent.location.host===location.host;}catch(e){return false;}})()?'':'UAP-VER',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"UAP-XLS": "#lsXlsBtn"}};</script>
+<script>window.LS_BOT={pagina:(function(){try{return window.parent!==window&&window.parent.location.host===location.host;}catch(e){return false;}})()?'':'UAP-VER',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"UAP-XLS": "#lsXlsBtn", "UAP-DET": "button.det"}};</script>
 <!-- ===== lives-botones v1 · 2026-12-02 · control de botones por persona (bot_api). La pantalla declara window.LS_BOT = {pagina, botones:{CODIGO:selector}}.
      Esconde lo apagado y anota el uso. Si la base no responde, todo se ve. No reemplaza los permisos de guardar. ===== -->
 <script id="lsBotJs">(function(){
