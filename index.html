@@ -731,6 +731,9 @@ table.dt tr.t td{font-weight:700;color:var(--sage);border-top:2px solid var(--sa
     <select id="fPer" aria-label="Período"></select>
     <select id="fTipo" aria-label="Tipo de registro">
       <option value="todos">Todos los aplicativos</option>
+      <optgroup label="Escaneos y fotos">
+      <option value="fot">Solo escaneos y fotos</option>
+      </optgroup>
       <optgroup label="Hojas de medidas">
       <option value="med">Solo medidas (todos los tipos)</option>
       <option value="mc">Medidas · Corte</option>
@@ -817,7 +820,7 @@ const TAUDN=Object.fromEntries(TAUD);
 const esMed=t=>t==='med'||!!TIPOS[t], esAud=t=>t==='aud'||!!TAUDN[t];
 /* columnas del gráfico, la tabla y el Excel según el filtro */
 function appsVista(tipo){
-  return APPS.filter(a=>tipo==='todos'||(a.k==='me'&&esMed(tipo))||(a.k==='si'&&esAud(tipo)))
+  return APPS.filter(a=>tipo==='todos'||(a.k==='fo'&&tipo==='fot')||(a.k==='me'&&esMed(tipo))||(a.k==='si'&&esAud(tipo)))
     .map(a=>a.k==='me'&&TIPOS[tipo]?Object.assign({},a,{t:'Medidas · '+TIPOS[tipo]}):a.k==='si'&&TAUDN[tipo]?Object.assign({},a,{t:'Auditorías · '+TAUDN[tipo]}):a);
 }
 const TOPE=15;
@@ -875,11 +878,12 @@ function textoPeriodo(){
   if(VER==='todo') return 'Todo el período (del '+dd(META.fmin)+'/'+META.fmin.slice(0,4)+' al '+dd(META.fmax)+'/'+META.fmax.slice(0,4)+')';
   const o=$('fPer').selectedOptions[0]; return o?o.textContent:'';
 }
-function textoTipo(){ const t=$('fTipo').value; return t==='todos'?'':t==='med'?'solo hojas de medidas':t==='aud'?'solo auditorías':TIPOS[t]?'medidas de '+TIPOS[t]:'auditorías de '+TAUDN[t]; }
+function textoTipo(){ const t=$('fTipo').value; return t==='todos'?'':t==='fot'?'solo escaneos y fotos':t==='med'?'solo hojas de medidas':t==='aud'?'solo auditorías':TIPOS[t]?'medidas de '+TIPOS[t]:'auditorías de '+TAUDN[t]; }
 
 /* ranking del período: igual que la hoja Tablero del Excel.
    Con un tipo de medida elegido, solo cuentan las hojas de medidas de ese tipo (escaneos y auditorías van en 0).
-   Con un tipo de auditoría elegido, solo cuentan las auditorías de ese tipo (escaneos y medidas van en 0). */
+   Con un tipo de auditoría elegido, solo cuentan las auditorías de ese tipo (escaneos y medidas van en 0).
+   Con «Solo escaneos y fotos», solo cuentan los envíos de Captura de Auditorías. */
 function ranking(){
   const per=$('fPer').value, tipo=$('fTipo').value, P=new Map();
   FILAS.forEach(r=>{
@@ -887,7 +891,7 @@ function ranking(){
     let x=P.get(r.p); if(!x){ x={nombre:r.p,fo:0,me:0,si:0,dias:new Set()}; P.set(r.p,x); }
     const me=tipo==='todos'||tipo==='med'?r.me:TIPOS[tipo]?r[tipo]||0:0;
     const si=tipo==='todos'||tipo==='aud'?r.si:TAUDN[tipo]?r[tipo]||0:0;
-    const fo=tipo==='todos'?r.fo:0;
+    const fo=tipo==='todos'||tipo==='fot'?r.fo:0;
     x.fo+=fo; x.me+=me; x.si+=si; if(fo+me+si>0) x.dias.add(r.f);
     if(tipo==='todos'){ TMED.concat(TAUD).forEach(t=>{ x[t[0]]=(x[t[0]]||0)+(r[t[0]]||0); }); }
     else if(tipo==='med'){ TMED.forEach(t=>{ x[t[0]]=(x[t[0]]||0)+(r[t[0]]||0); }); }
