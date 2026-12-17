@@ -3,6 +3,8 @@
 Las reglas generales de trabajo están en el repo privado `lives-instrucciones` (CLAUDE.md). Este archivo solo describe esta herramienta.
 
 ## Qué hace
+En el portal (app.lives.com.pe, Calidad Manufactura) la opción se llama **«Control de auditorías»**, y así sale también en el Administrador de usuarios (registro `BT25`, 17/12/2026).
+
 `index.html` es un tablero de solo lectura: quién usa más los aplicativos de Calidad (ranking por auditor(a)). Es la hoja «Tablero» del Excel «Uso de aplicativos Auditoras.xlsx» (`AD\entregables\Uso_Herramientas`), pasada a pantalla en vivo (pedido de Christian, 16/12/2026).
 - Cada registro guardado cuenta 1:
   - Escaneos y fotos: un envío de Captura de Auditorías.
