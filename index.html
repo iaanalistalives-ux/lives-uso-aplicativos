@@ -729,13 +729,26 @@ table.dt tr.t td{font-weight:700;color:var(--sage);border-top:2px solid var(--sa
       <button type="button" data-v="todo">Todo</button>
     </div>
     <select id="fPer" aria-label="Período"></select>
-    <select id="fTipo" aria-label="Tipo de medida">
+    <select id="fTipo" aria-label="Tipo de registro">
       <option value="todos">Todos los aplicativos</option>
+      <optgroup label="Hojas de medidas">
       <option value="med">Solo medidas (todos los tipos)</option>
       <option value="mc">Medidas · Corte</option>
       <option value="ma">Medidas · Antes de vapor</option>
       <option value="md">Medidas · Después de vapor</option>
       <option value="mt">Medidas · Prenda terminada</option>
+      </optgroup>
+      <optgroup label="Auditorías">
+      <option value="aud">Solo auditorías (todos los tipos)</option>
+      <option value="au_cos">Auditorías · Costura (taller)</option>
+      <option value="au_afi">Auditorías · Acabados final (interno)</option>
+      <option value="au_ata">Auditorías · Acabados (taller)</option>
+      <option value="au_art">Auditorías · Artes</option>
+      <option value="au_epr">Auditorías · En proceso (taller-costura)</option>
+      <option value="au_cor">Auditorías · Corte · auditoría</option>
+      <option value="au_cpr">Auditorías · Corte · proceso (check list)</option>
+      <option value="au_otr">Auditorías · Otro tipo</option>
+      </optgroup>
     </select>
     <span class="spacer"></span>
     <div class="lsAcc"><span id="xlsAncla"></span></div>
@@ -798,6 +811,14 @@ const APPS=[{k:'fo',t:'Escaneos y fotos',c:'#0F7A5A'},{k:'me',t:'Hojas de medida
 const TAUD=[['au_cos','Costura (taller)'],['au_afi','Acabados final (interno)'],['au_ata','Acabados (taller)'],['au_art','Artes'],['au_epr','En proceso (taller-costura)'],['au_cor','Corte · auditoría'],['au_cpr','Corte · proceso (check list)'],['au_otr','Otro tipo']];
 const TMED=[['mc','Corte'],['ma','Antes de vapor'],['md','Después de vapor'],['mt','Prenda terminada']];
 const TIPOS={mc:'Corte',ma:'Antes de vapor',md:'Después de vapor',mt:'Prenda terminada'};
+const TAUDN=Object.fromEntries(TAUD);
+/* grupo del filtro de tipo: todos, medidas (med o un tipo de medida) o auditorías (aud o un tipo de auditoría) */
+const esMed=t=>t==='med'||!!TIPOS[t], esAud=t=>t==='aud'||!!TAUDN[t];
+/* columnas del gráfico, la tabla y el Excel según el filtro */
+function appsVista(tipo){
+  return APPS.filter(a=>tipo==='todos'||(a.k==='me'&&esMed(tipo))||(a.k==='si'&&esAud(tipo)))
+    .map(a=>a.k==='me'&&TIPOS[tipo]?Object.assign({},a,{t:'Medidas · '+TIPOS[tipo]}):a.k==='si'&&TAUDN[tipo]?Object.assign({},a,{t:'Auditorías · '+TAUDN[tipo]}):a);
+}
 const TOPE=15;
 let FILAS=[], META={}, VER='mes', GRAF=null, PER={mes:[],sem:[],dia:[]};
 
@@ -853,20 +874,23 @@ function textoPeriodo(){
   if(VER==='todo') return 'Todo el período (del '+dd(META.fmin)+'/'+META.fmin.slice(0,4)+' al '+dd(META.fmax)+'/'+META.fmax.slice(0,4)+')';
   const o=$('fPer').selectedOptions[0]; return o?o.textContent:'';
 }
-function textoTipo(){ const t=$('fTipo').value; return t==='todos'?'':t==='med'?'solo hojas de medidas':'medidas de '+TIPOS[t]; }
+function textoTipo(){ const t=$('fTipo').value; return t==='todos'?'':t==='med'?'solo hojas de medidas':t==='aud'?'solo auditorías':TIPOS[t]?'medidas de '+TIPOS[t]:'auditorías de '+TAUDN[t]; }
 
 /* ranking del período: igual que la hoja Tablero del Excel.
-   Con un tipo de medida elegido, solo cuentan las hojas de medidas de ese tipo (escaneos y auditorías van en 0). */
+   Con un tipo de medida elegido, solo cuentan las hojas de medidas de ese tipo (escaneos y auditorías van en 0).
+   Con un tipo de auditoría elegido, solo cuentan las auditorías de ese tipo (escaneos y medidas van en 0). */
 function ranking(){
   const per=$('fPer').value, tipo=$('fTipo').value, P=new Map();
   FILAS.forEach(r=>{
     if(VER!=='todo'&&clavePer(r.f)!==per) return;
     let x=P.get(r.p); if(!x){ x={nombre:r.p,fo:0,me:0,si:0,dias:new Set()}; P.set(r.p,x); }
-    const me=tipo==='todos'||tipo==='med'?r.me:r[tipo]||0;
-    const fo=tipo==='todos'?r.fo:0, si=tipo==='todos'?r.si:0;
+    const me=tipo==='todos'||tipo==='med'?r.me:TIPOS[tipo]?r[tipo]||0:0;
+    const si=tipo==='todos'||tipo==='aud'?r.si:TAUDN[tipo]?r[tipo]||0:0;
+    const fo=tipo==='todos'?r.fo:0;
     x.fo+=fo; x.me+=me; x.si+=si; if(fo+me+si>0) x.dias.add(r.f);
     if(tipo==='todos'){ TMED.concat(TAUD).forEach(t=>{ x[t[0]]=(x[t[0]]||0)+(r[t[0]]||0); }); }
     else if(tipo==='med'){ TMED.forEach(t=>{ x[t[0]]=(x[t[0]]||0)+(r[t[0]]||0); }); }
+    else if(tipo==='aud'){ TAUD.forEach(t=>{ x[t[0]]=(x[t[0]]||0)+(r[t[0]]||0); }); }
     else { x[tipo]=(x[tipo]||0)+(r[tipo]||0); }
   });
   const L=[...P.values()].map(x=>Object.assign(x,{total:x.fo+x.me+x.si,dias:x.dias.size})).filter(x=>x.total>0);
@@ -905,8 +929,7 @@ function render(){
   $('kTopS').textContent=top.length?num(top[0].total)+' registros'+(tot?' · '+pc1(top[0].total/tot)+' del período':''):'';
   if(META.sistemas_al) $('kPerS').textContent+=' · auditorías de Sistemas al '+dd(META.sistemas_al)+(META.corte_al&&META.corte_al!==META.sistemas_al?' (corte al '+dd(META.corte_al)+')':'');
 
-  const ap=APPS.map(a=>a.k==='me'&&tipo!=='todos'&&tipo!=='med'?Object.assign({},a,{t:'Medidas · '+TIPOS[tipo]}):a)
-               .filter(a=>tipo==='todos'||a.k==='me');
+  const ap=appsVista(tipo);
   $('tGraf').textContent='Ranking · '+per+(tt?' · '+tt:'')+' (los '+TOPE+' primeros)';
   $('leg').innerHTML=ap.map(a=>'<span><i style="background:'+a.c+'"></i>'+esc(a.t)+'</span>').join('');
   const T=L.slice(0,TOPE);
@@ -940,11 +963,12 @@ function abrirDetalle(x){
   const fila=(t,v,cls)=>'<tr class="'+(cls||'')+'"><td>'+esc(t)+'</td><td class="n">'+(v?num(v):'—')+'</td></tr>';
   let h='<table class="dt"><tbody>';
   if(x.fo||$('fTipo').value==='todos') h+=fila('Escaneos y fotos',x.fo,'g');
-  if($('fTipo').value==='todos'||$('fTipo').value==='med'||TIPOS[$('fTipo').value]){
+  const tf=$('fTipo').value;
+  if(tf==='todos'||esMed(tf)){
     h+=fila('Hojas de medidas realizadas',x.me,'g');
     TMED.forEach(t=>{ if(x[t[0]]) h+=fila('   '+t[1],x[t[0]],'s'); });
   }
-  if($('fTipo').value==='todos'){
+  if(tf==='todos'||esAud(tf)){
     h+=fila('Auditorías',x.si,'g');
     TAUD.forEach(t=>{ if(x[t[0]]) h+=fila('   '+t[1],x[t[0]],'s'); });
   }
@@ -967,6 +991,7 @@ async function cargar(){
     const d=await api('datos');
     FILAS=d.filas||[]; META={sistemas_al:d.sistemas_al,corte_al:d.corte_al};
     if(!FILAS.length){ errorCarga('Todavía no hay registros.'); return; }
+    TAUD.forEach(t=>{ if(!FILAS.some(r=>r[t[0]])){ const o=$('fTipo').querySelector('option[value="'+t[0]+'"]'); if(o) o.remove(); } });
     armarPeriodos(); llenarPeriodo(); render();
   }catch(e){ errorCarga(e.message||String(e)); }
 }
@@ -991,7 +1016,7 @@ window.LS_XLS={
     const col=(campo,titulo,tipo)=>({campo,titulo,tipo});
     const L=ranking(), tipo=$('fTipo').value, tt=textoTipo(), per=textoPeriodo();
     const tot=L.reduce((s,x)=>s+x.total,0);
-    const ap=APPS.map(a=>a.k==='me'&&tipo!=='todos'&&tipo!=='med'?Object.assign({},a,{t:'Medidas · '+TIPOS[tipo]}):a).filter(a=>tipo==='todos'||a.k==='me');
+    const ap=appsVista(tipo);
     const det=filasDetalle().slice().sort((a,b)=>b.f.localeCompare(a.f)||(a.p<b.p?-1:1));
     return {titulo:'Uso de aplicativos · Auditoras',sub:'Período: '+per+(tt?' · '+tt:''),
       resumen:[

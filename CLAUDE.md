@@ -9,7 +9,9 @@ Las reglas generales de trabajo están en el repo privado `lives-instrucciones` 
   - Hojas de medidas: una medición de Fichas Técnicas.
   - Auditorías: aplicativo LIVES hasta el 09/11 más el aplicativo de Sistemas desde el 10/11. Desde el 12/11 incluyen también las auditorías de corte y los procesos (check list) del aplicativo de Sistemas «Ingreso de Auditorías Corte», en la misma columna y el mismo gráfico (decisión de Christian, 16/12/2026).
   - Solo cuenta el uso de un aplicativo (decisión de Christian, 16/12/2026). Corte antes del 12/11 (Calidad Textil · Corte, `ctex_corte_aud`) no cuenta: lo digitaba otra persona o vino de Excel. Las filas sin auditor del Excel de Sistemas son ese mismo historial y tampoco cuentan.
-- Filtros: «Ver por» (Mes, Semana, Día, Todo), período (el más reciente primero) y tipo de medida. Con un tipo de medida elegido solo cuentan las hojas de medidas de ese tipo; con «Solo medidas» todas las hojas de medidas.
+- Filtros: «Ver por» (Mes, Semana, Día, Todo), período (el más reciente primero) y tipo de registro, en dos grupos (pedido de Christian, 17/12/2026, para las auditorías):
+  - Hojas de medidas: «Solo medidas» (todas) o un tipo de medida; solo cuentan las hojas de medidas.
+  - Auditorías: «Solo auditorías» (todas) o un tipo de auditoría; solo cuentan las auditorías. Los tipos sin ningún registro (ej. «Otro tipo») no salen en la lista.
 - Tarjetas: registros en el período, personas que usaron, primer puesto.
 - Gráfico de barras apiladas de los 15 primeros: verde para escaneos y fotos, azul para medidas, naranja para auditorías. Cada tramo lleva su valor y la barra su total.
 - Tabla con el ranking completo. Puesto 1 = quien más registró; los empates comparten puesto y se ordenan por nombre.
