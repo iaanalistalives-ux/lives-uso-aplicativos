@@ -15,13 +15,13 @@ Las reglas generales de trabajo están en el repo privado `lives-instrucciones` 
 - Tarjetas: registros en el período, personas que usaron, primer puesto.
 - Gráfico de barras apiladas de los 15 primeros: verde para escaneos y fotos, azul para medidas, naranja para auditorías. Cada tramo lleva su valor y la barra su total.
 - Tabla con el ranking completo. Puesto 1 = quien más registró; los empates comparten puesto y se ordenan por nombre.
-- Botón «🔍 Detalle» en cada fila (pedido de Christian, 16/12/2026): ventanita con lo de esa persona en el período, por tipo. Medidas: Corte, Antes de vapor, Después de vapor, Prenda terminada. Auditorías: Costura (taller), Acabados final (interno), Acabados (taller), Artes, En proceso (taller-costura), Corte · auditoría, Corte · proceso (check list).
+- Botón «🔍 Detalle» en cada fila (pedido de Christian, 16/12/2026): ventanita con lo de esa persona en el período, por tipo. Medidas: Corte, Antes de vapor, Después de vapor, Prenda terminada. Auditorías: Costura (taller), Acabados final (interno), Acabados (taller), Artes, En proceso (taller-costura), En proceso (interno-costura), Corte · auditoría, Corte · proceso (check list).
 - Excel LIVES: Resumen (tarjetas y ranking con el filtro puesto) y Detalle (una fila por persona y día del período, con una columna por cada tipo de medida y de auditoría).
 - Desde el 04/06/2026. No entran los registros sin auditora.
 
 ## Base de datos (Supabase lives-datos)
-- Puerta `uso_api('datos')`: devuelve una fila por persona y día (`f`, `p`, `fo`, `me`, `si`, medidas por tipo `mc`, `ma`, `md`, `mt` y auditorías por tipo `au_cos`, `au_afi`, `au_ata`, `au_art`, `au_epr`, `au_cor`, `au_cpr`, `au_otr`), `sistemas_al` y `corte_al` (últimas fechas cargadas de Sistemas). La pantalla arma los períodos y el ranking.
-- `uso_tipo_aud_`: da el mismo código de tipo a las auditorías del aplicativo LIVES (`tipo_proceso`) y de Sistemas (`proceso`, `registro`).
+- Puerta `uso_api('datos')`: devuelve una fila por persona y día (`f`, `p`, `fo`, `me`, `si`, medidas por tipo `mc`, `ma`, `md`, `mt` y auditorías por tipo `au_cos`, `au_afi`, `au_ata`, `au_art`, `au_epr`, `au_epi`, `au_cor`, `au_cpr`, `au_otr`), `sistemas_al` y `corte_al` (últimas fechas cargadas de Sistemas). La pantalla arma los períodos y el ranking.
+- `uso_tipo_aud_` (registro `Ua04` agrega «En Proceso(Interno-costura)» de Sistemas, desde el 16/12/2026, como `au_epi`; antes caía en «Otro tipo»): da el mismo código de tipo a las auditorías del aplicativo LIVES (`tipo_proceso`) y de Sistemas (`proceso`, `registro`).
 - Lee `fichas_mediciones`, `fotos_registros`, `auditorias` (EN VIVO, sin anuladas), `encajado_aud_sistemas`, `uso_corte_sis` y `cat_personal`.
 - `uso_corte_sis` (registro `Ua02`): auditorías de corte y procesos del aplicativo de Sistemas, una fila por «Código». Tabla aparte a propósito: `encajado_aud_sistemas` la leen Avances de Packing, el visor por talla, Estatus del Cliente y Algodín, y sus códigos chocarían.
 - El nombre completo de Sistemas se cruza con el nombre corto del catálogo que tenga más palabras en común.

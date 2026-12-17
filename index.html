@@ -745,6 +745,7 @@ table.dt tr.t td{font-weight:700;color:var(--sage);border-top:2px solid var(--sa
       <option value="au_ata">Auditorías · Acabados (taller)</option>
       <option value="au_art">Auditorías · Artes</option>
       <option value="au_epr">Auditorías · En proceso (taller-costura)</option>
+      <option value="au_epi">Auditorías · En proceso (interno-costura)</option>
       <option value="au_cor">Auditorías · Corte · auditoría</option>
       <option value="au_cpr">Auditorías · Corte · proceso (check list)</option>
       <option value="au_otr">Auditorías · Otro tipo</option>
@@ -808,7 +809,7 @@ const USUARIO=(function(){
 const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
 const DS=['dom','lun','mar','mié','jue','vie','sáb'];
 const APPS=[{k:'fo',t:'Escaneos y fotos',c:'#0F7A5A'},{k:'me',t:'Hojas de medidas realizadas',c:'#2F6FB5'},{k:'si',t:'Auditorías',c:'#E07B00'}];
-const TAUD=[['au_cos','Costura (taller)'],['au_afi','Acabados final (interno)'],['au_ata','Acabados (taller)'],['au_art','Artes'],['au_epr','En proceso (taller-costura)'],['au_cor','Corte · auditoría'],['au_cpr','Corte · proceso (check list)'],['au_otr','Otro tipo']];
+const TAUD=[['au_cos','Costura (taller)'],['au_afi','Acabados final (interno)'],['au_ata','Acabados (taller)'],['au_art','Artes'],['au_epr','En proceso (taller-costura)'],['au_epi','En proceso (interno-costura)'],['au_cor','Corte · auditoría'],['au_cpr','Corte · proceso (check list)'],['au_otr','Otro tipo']];
 const TMED=[['mc','Corte'],['ma','Antes de vapor'],['md','Después de vapor'],['mt','Prenda terminada']];
 const TIPOS={mc:'Corte',ma:'Antes de vapor',md:'Después de vapor',mt:'Prenda terminada'};
 const TAUDN=Object.fromEntries(TAUD);
